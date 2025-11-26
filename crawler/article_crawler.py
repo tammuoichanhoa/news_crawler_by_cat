@@ -89,6 +89,15 @@ def text_or_none(element: Optional[Tag]) -> Optional[str]:
     return text or None
 
 
+def extract_plain_text(element: Optional[Tag]) -> str:
+    """Return visible text content without HTML tags or empty lines."""
+    if not element:
+        return ""
+    text = element.get_text("\n", strip=True)
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    return "\n".join(lines)
+
+
 class ArticleCrawler:
     """Crawl article detail pages and persist them to the database."""
 
@@ -208,11 +217,11 @@ class ArticleCrawler:
         sapo_div = soup.select_one("#news-detail .news_detail_sapo")
         content_div = soup.select_one("#news-detail .news-details__content")
 
-        description = text_or_none(sapo_div)
-        sapo_html = sapo_div.decode_contents().strip() if sapo_div else ""
-        body_html = content_div.decode_contents().strip() if content_div else ""
+        sapo_text = extract_plain_text(sapo_div)
+        body_text = extract_plain_text(content_div)
+        description = sapo_text or None
         combined_content = "\n".join(
-            [part for part in (sapo_html, body_html) if part]
+            [part for part in (sapo_text, body_text) if part]
         )
 
         tag_texts: List[str] = []

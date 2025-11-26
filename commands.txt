@@ -1,0 +1,5 @@
+python main.py \
+  --crawled-dir stored_urls/crawled_posts \
+  --database-url postgresql://crawl:crawl@localhost:5432/baobacninh \
+  --delay 10 \
+  --log-level INFO 
